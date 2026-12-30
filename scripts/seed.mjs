@@ -1,8 +1,9 @@
+import '../lib/neon-dns-fallback.cjs'
 import { Client } from 'pg'
 
-const connectionString = process.env.DATABASE_URL
+const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
 if (!connectionString) {
-  console.error('DATABASE_URL is not set. Run with: node --env-file=.env.development.local scripts/seed.mjs')
+  console.error('DATABASE_URL is not set. Run with: node --env-file=.env.local scripts/seed.mjs')
   process.exit(1)
 }
 

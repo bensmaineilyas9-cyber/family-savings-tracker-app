@@ -6,6 +6,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
 export const members = pgTable('members', {
@@ -18,19 +19,29 @@ export const members = pgTable('members', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-export const commitments = pgTable('commitments', {
-  id: serial('id').primaryKey(),
-  memberId: integer('member_id').notNull(),
-  month: date('month', { mode: 'string' }).notNull(),
-  amount: integer('amount').notNull(),
-  note: text('note'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-})
+export const commitments = pgTable(
+  'commitments',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id),
+    month: date('month', { mode: 'string' }).notNull(),
+    amount: integer('amount').notNull(),
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('commitments_member_id_month_unique').on(table.memberId, table.month),
+  ],
+)
 
 export const contributions = pgTable('contributions', {
   id: serial('id').primaryKey(),
-  memberId: integer('member_id').notNull(),
+  memberId: integer('member_id')
+    .notNull()
+    .references(() => members.id),
   amount: integer('amount').notNull(),
   paidOn: date('paid_on', { mode: 'string' }).notNull(),
   method: text('method').notNull(),
