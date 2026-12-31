@@ -69,14 +69,15 @@ export async function CommitmentProgressCard({
               <Fragment key={row.memberId}>
                 {index > 0 ? <Separator className="my-3.5" /> : null}
                 <div className="flex items-center gap-3">
-                  <MemberAvatar name={row.name} seed={row.memberId} />
+                  <MemberAvatar
+                    name={row.name}
+                    avatarUrl={row.avatarUrl}
+                    seed={row.memberId}
+                  />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{row.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {row.relation}
-                        </p>
                       </div>
                       <div className="hidden shrink-0 sm:block">
                         <CommitmentStateBadge state={row.state} isPast={isPast} />

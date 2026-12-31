@@ -48,8 +48,6 @@ export async function ContributionsTable({ rows }: { rows: ContributionRow[] }) 
               <TableHead>{t('colDate')}</TableHead>
               <TableHead>{t('colMember')}</TableHead>
               <TableHead>{t('colMethod')}</TableHead>
-              <TableHead>{t('colReceivedBy')}</TableHead>
-              <TableHead>{t('colReference')}</TableHead>
               <TableHead>{t('colStatus')}</TableHead>
               <TableHead className="text-end">{t('colAmount')}</TableHead>
             </TableRow>
@@ -62,29 +60,23 @@ export async function ContributionsTable({ rows }: { rows: ContributionRow[] }) 
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2.5">
-                    <MemberAvatar name={row.memberName} seed={row.memberId} size="sm" />
+                    <MemberAvatar
+                      name={row.memberName}
+                      avatarUrl={row.avatarUrl}
+                      seed={row.memberId}
+                      size="sm"
+                    />
                     <div className="min-w-0">
                       <p className="truncate font-medium">{row.memberName}</p>
-                      <p className="truncate text-xs text-muted-foreground">{row.relation}</p>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   <MethodLabel method={row.method} className="text-muted-foreground" />
                 </TableCell>
-                <TableCell className="whitespace-nowrap text-muted-foreground">
-                  {row.recipient}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell>
                   <div className="flex flex-col items-start gap-1">
-                    <span
-                      className={cn(
-                        'text-xs text-muted-foreground',
-                        row.method !== 'transfer' && 'font-mono',
-                      )}
-                    >
-                      {row.reference ?? '—'}
-                    </span>
+                    <ContributionStatusBadge status={row.status} />
                     {row.receiptFilename ? (
                       <ReceiptLink
                         href={`/api/receipts/${row.id}`}
@@ -97,11 +89,6 @@ export async function ContributionsTable({ rows }: { rows: ContributionRow[] }) 
                     ) : row.method === 'transfer' ? (
                       <ReceiptMissingBadge label={t('receiptMissingBadge')} />
                     ) : null}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-col items-start gap-1">
-                    <ContributionStatusBadge status={row.status} />
                     {row.status === 'rejected' && row.reviewNote ? (
                       <p className="max-w-56 text-xs leading-snug text-muted-foreground">
                         {row.reviewNote}
@@ -123,7 +110,12 @@ export async function ContributionsTable({ rows }: { rows: ContributionRow[] }) 
           <li key={row.id} className="rounded-xl border border-border p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <MemberAvatar name={row.memberName} seed={row.memberId} size="sm" />
+                <MemberAvatar
+                  name={row.memberName}
+                  avatarUrl={row.avatarUrl}
+                  seed={row.memberId}
+                  size="sm"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{row.memberName}</p>
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -138,12 +130,6 @@ export async function ContributionsTable({ rows }: { rows: ContributionRow[] }) 
                 <ContributionStatusBadge status={row.status} />
               </div>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('inlineReceivedBy', { name: row.recipient })}
-              {row.reference
-                ? ` · ${t('inlineReference', { ref: row.reference })}`
-                : ''}
-            </p>
             {row.receiptFilename ? (
               <p className="mt-1.5">
                 <ReceiptLink

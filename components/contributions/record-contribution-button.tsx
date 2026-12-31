@@ -4,7 +4,6 @@ import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   BanknoteIcon,
-  CheckIcon,
   FileTextIcon,
   LandmarkIcon,
   Loader2Icon,
@@ -41,7 +40,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { recordContribution, scanReceiptRecipient } from '@/lib/actions'
+import { recordContribution } from '@/lib/actions'
 import { todayKey } from '@/lib/date'
 import { MAX_RECEIPT_BYTES } from '@/lib/receipt-limits'
 
@@ -49,8 +48,6 @@ type MemberOption = {
   id: number
   name: string
 }
-
-type ReceiptStatus = 'idle' | 'reading' | 'found' | 'not-found'
 
 function isPdf(file: File) {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
@@ -63,68 +60,25 @@ function formatFileSize(bytes: number, kb: string, mb: string) {
 
 function ContributionForm({
   members,
+  lockedMember,
   onDone,
 }: {
   members: MemberOption[]
+  lockedMember?: MemberOption
   onDone: () => void
 }) {
   const router = useRouter()
   const { t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const scanIdRef = useRef(0)
-  const autoReferenceRef = useRef<string | null>(null)
-  const [memberId, setMemberId] = useState<string | null>(null)
+  const lockedMemberId = lockedMember ? String(lockedMember.id) : null
+  const [memberId, setMemberId] = useState<string | null>(lockedMemberId)
   const [amount, setAmount] = useState('')
   const [paidOn, setPaidOn] = useState(todayKey())
   const [method, setMethod] = useState<'cash' | 'transfer'>('cash')
-  const [recipient, setRecipient] = useState('')
-  const [reference, setReference] = useState('')
   const [receipt, setReceipt] = useState<File | null>(null)
   const [receiptError, setReceiptError] = useState<string | null>(null)
-  const [receiptStatus, setReceiptStatus] = useState<ReceiptStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-
-  function scanReceipt(file: File) {
-    const scanId = ++scanIdRef.current
-    setReceiptStatus('reading')
-
-    scanReceiptRecipient({ file })
-      .then((result) => {
-        if (scanIdRef.current !== scanId) return
-
-        if (!result.ok) {
-          setReceiptStatus('idle')
-          setReceiptError(result.error)
-          return
-        }
-
-        if (result.recipient) {
-          const previousAuto = autoReferenceRef.current
-          autoReferenceRef.current = result.recipient
-          setReference((current) =>
-            current.trim() === '' || current === previousAuto
-              ? result.recipient!
-              : current,
-          )
-          setReceiptStatus('found')
-        } else {
-          setReceiptStatus('not-found')
-        }
-      })
-      .catch(() => {
-        if (scanIdRef.current !== scanId) return
-        setReceiptStatus('not-found')
-      })
-  }
-
-  function resetAutoReference() {
-    const previousAuto = autoReferenceRef.current
-    autoReferenceRef.current = null
-    if (previousAuto) {
-      setReference((current) => (current === previousAuto ? '' : current))
-    }
-  }
 
   function handleReceiptChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -135,36 +89,21 @@ function ContributionForm({
     setReceiptError(null)
 
     if (!isPdf(file)) {
-      scanIdRef.current += 1
       setReceipt(null)
-      setReceiptStatus('idle')
       setReceiptError(t('receiptNotPdf'))
       return
     }
     if (file.size > MAX_RECEIPT_BYTES) {
-      scanIdRef.current += 1
       setReceipt(null)
-      setReceiptStatus('idle')
       setReceiptError(t('receiptTooLarge'))
       return
     }
 
-    resetAutoReference()
     setReceipt(file)
-
-    if (method === 'transfer') {
-      scanReceipt(file)
-    } else {
-      scanIdRef.current += 1
-      setReceiptStatus('idle')
-    }
   }
 
   function removeReceipt() {
-    scanIdRef.current += 1
-    resetAutoReference()
     setReceipt(null)
-    setReceiptStatus('idle')
     setReceiptError(null)
     setError(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -174,7 +113,8 @@ function ContributionForm({
     event.preventDefault()
     setError(null)
 
-    if (!memberId) {
+    const effectiveMemberId = lockedMember ? lockedMember.id : memberId ? Number(memberId) : null
+    if (!effectiveMemberId) {
       setError(t('chooseMemberError'))
       return
     }
@@ -182,19 +122,13 @@ function ContributionForm({
       setError(t('amountFormatError'))
       return
     }
-    if (method === 'transfer' && reference.trim().length < 2) {
-      setError(t('errReferenceRequired'))
-      return
-    }
 
     startTransition(async () => {
       const result = await recordContribution({
-        memberId: Number(memberId),
+        memberId: effectiveMemberId,
         amount: amount.trim(),
         paidOn,
         method,
-        recipient,
-        reference,
         receipt: receipt ?? undefined,
       })
 
@@ -203,16 +137,11 @@ function ContributionForm({
         return
       }
 
-      scanIdRef.current += 1
-      autoReferenceRef.current = null
-      setMemberId(null)
+      setMemberId(lockedMemberId)
       setAmount('')
       setPaidOn(todayKey())
       setMethod('cash')
-      setRecipient('')
-      setReference('')
       setReceipt(null)
-      setReceiptStatus('idle')
       setReceiptError(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
 
@@ -222,33 +151,47 @@ function ContributionForm({
     })
   }
 
-  const showReferenceRequired = method === 'transfer'
-
   return (
     <form onSubmit={handleSubmit}>
       <FieldGroup className="gap-4">
         <Field>
           <FieldLabel htmlFor="contribution-member">{t('memberLabel')}</FieldLabel>
-          <Select
-            items={Object.fromEntries(
-              members.map((member) => [String(member.id), member.name]),
-            )}
-            value={memberId}
-            onValueChange={(value) => setMemberId(value ? String(value) : null)}
-          >
-            <SelectTrigger id="contribution-member" className="w-full">
-              <SelectValue placeholder={t('chooseMemberPlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {members.map((member) => (
-                  <SelectItem key={member.id} value={String(member.id)}>
-                    {member.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          {lockedMember ? (
+            <>
+              <Input
+                id="contribution-member"
+                value={lockedMember.name}
+                readOnly
+                aria-readonly="true"
+                aria-describedby="contribution-member-help"
+                className="bg-muted/50"
+              />
+              <FieldDescription id="contribution-member-help">
+                {t('lockedMemberHelp')}
+              </FieldDescription>
+            </>
+          ) : (
+            <Select
+              items={Object.fromEntries(
+                members.map((member) => [String(member.id), member.name]),
+              )}
+              value={memberId}
+              onValueChange={(value) => setMemberId(value ? String(value) : null)}
+            >
+              <SelectTrigger id="contribution-member" className="w-full">
+                <SelectValue placeholder={t('chooseMemberPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {members.map((member) => (
+                    <SelectItem key={member.id} value={String(member.id)}>
+                      {member.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          )}
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
@@ -292,9 +235,6 @@ function ContributionForm({
               setMethod(next)
               setError(null)
               setReceiptError(null)
-              if (next === 'transfer' && receipt && receiptStatus === 'idle') {
-                scanReceipt(receipt)
-              }
             }}
             className="w-full"
           >
@@ -372,24 +312,6 @@ function ContributionForm({
             </Button>
           )}
 
-          {receiptStatus === 'reading' ? (
-            <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
-              {t('receiptScanning')}
-            </p>
-          ) : null}
-          {receiptStatus === 'found' ? (
-            <p role="status" className="flex items-center gap-1.5 text-xs text-primary">
-              <CheckIcon className="size-3.5" aria-hidden />
-              {t('receiptExtracted')}
-            </p>
-          ) : null}
-          {receiptStatus === 'not-found' ? (
-            <p role="status" className="text-xs text-muted-foreground">
-              {t('receiptExtractFailed')}
-            </p>
-          ) : null}
-
           <FieldDescription>
             {t(method === 'transfer' ? 'receiptHelpTransfer' : 'receiptHelpCash')}
           </FieldDescription>
@@ -400,53 +322,6 @@ function ContributionForm({
             </p>
           ) : null}
           {receiptError ? <FieldError>{receiptError}</FieldError> : null}
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="contribution-recipient">{t('receivedBy')}</FieldLabel>
-          <Input
-            id="contribution-recipient"
-            list="fund-member-names"
-            placeholder={t('recipientPlaceholder')}
-            value={recipient}
-            onChange={(event) => setRecipient(event.target.value)}
-            maxLength={80}
-            autoComplete="off"
-            required
-          />
-          <datalist id="fund-member-names">
-            {members.map((member) => (
-              <option key={member.id} value={member.name} />
-            ))}
-          </datalist>
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="contribution-reference">
-            {t('referenceLabel')}{' '}
-            <span className="font-normal text-muted-foreground">
-              {t(showReferenceRequired ? 'required' : 'optional')}
-            </span>
-          </FieldLabel>
-          <Input
-            id="contribution-reference"
-            placeholder={t(
-              method === 'transfer'
-                ? 'referencePlaceholderTransfer'
-                : 'referencePlaceholderCash',
-            )}
-            value={reference}
-            onChange={(event) => {
-              setReference(event.target.value)
-              autoReferenceRef.current = null
-            }}
-            maxLength={60}
-            autoComplete="off"
-            className={method === 'transfer' ? undefined : 'font-mono'}
-          />
-          <FieldDescription>
-            {t(method === 'transfer' ? 'referenceHelpTransfer' : 'referenceHelpCash')}
-          </FieldDescription>
         </Field>
 
         {error ? (
@@ -471,13 +346,22 @@ function ContributionForm({
   )
 }
 
-export function RecordContributionButton({ members }: { members: MemberOption[] }) {
+export function RecordContributionButton({
+  members,
+  lockedMember,
+}: {
+  members: MemberOption[]
+  lockedMember?: MemberOption
+}) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} disabled={members.length === 0}>
+      <Button
+        onClick={() => setOpen(true)}
+        disabled={!lockedMember && members.length === 0}
+      >
         <PlusIcon data-icon="inline-start" aria-hidden />
         {t('recordContribution')}
       </Button>
@@ -487,7 +371,11 @@ export function RecordContributionButton({ members }: { members: MemberOption[] 
             <DialogTitle>{t('recordContribution')}</DialogTitle>
             <DialogDescription>{t('recordDesc')}</DialogDescription>
           </DialogHeader>
-          <ContributionForm members={members} onDone={() => setOpen(false)} />
+          <ContributionForm
+            members={members}
+            lockedMember={lockedMember}
+            onDone={() => setOpen(false)}
+          />
         </DialogContent>
       </Dialog>
     </>

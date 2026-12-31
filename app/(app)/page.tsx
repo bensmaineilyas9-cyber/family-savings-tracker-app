@@ -8,19 +8,21 @@ import {
   Target,
 } from 'lucide-react'
 import { CommitmentProgressCard } from '@/components/dashboard/commitment-progress-card'
+import { MemberSharesCard } from '@/components/dashboard/member-shares-card'
 import { RecentContributionsCard } from '@/components/dashboard/recent-contributions-card'
 import { SavingsHero } from '@/components/dashboard/savings-hero'
 import { StatCard } from '@/components/stat-card'
 import { PageHeader } from '@/components/page-header'
 import { ProgressBar } from '@/components/progress-bar'
 import { buttonVariants } from '@/components/ui/button'
+import { requireSession } from '@/lib/auth-session'
 import { currentMonth } from '@/lib/date'
 import { percentOf } from '@/lib/format'
 import { getI18n } from '@/lib/i18n/server'
 import {
-  getActiveMembers,
   getCommitmentProgress,
   getFundTotals,
+  getMembersWithStats,
   getMonthTotals,
   getRecentContributions,
 } from '@/lib/queries'
@@ -32,15 +34,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DashboardPage() {
+  await requireSession()
   const { t, count, currency, formatNumber, formatDZD, monthLabel } = await getI18n()
   const month = currentMonth()
-  const [fund, monthTotals, progress, recent, activeMembers] = await Promise.all([
+  const [fund, monthTotals, progress, recent, members] = await Promise.all([
     getFundTotals(),
     getMonthTotals(month),
     getCommitmentProgress(month),
     getRecentContributions(5),
-    getActiveMembers(),
+    getMembersWithStats(month),
   ])
+  const activeMemberCount = members.filter((member) => member.isActive).length
 
   const expected = progress.reduce((sum, row) => sum + row.expected, 0)
   const pledges = progress.filter((row) => row.expected > 0)
@@ -62,10 +66,11 @@ export default async function DashboardPage() {
 
       <section aria-label={t('fundOverviewAria')} className="grid gap-4 lg:grid-cols-12">
         <SavingsHero
-          total={fund.approved}
+          approved={fund.approved}
+          withdrawn={fund.withdrawn}
           pending={fund.pending}
           approvedCount={fund.approvedCount}
-          memberCount={activeMembers.length}
+          memberCount={activeMemberCount}
           firstMonth={fund.firstMonth}
         />
 
@@ -109,6 +114,10 @@ export default async function DashboardPage() {
             }
           />
         </div>
+      </section>
+
+      <section aria-label={t('memberSharesAria')}>
+        <MemberSharesCard members={members} total={fund.balance} />
       </section>
 
       <section aria-label={t('detailsAria')} className="grid gap-4 lg:grid-cols-12">

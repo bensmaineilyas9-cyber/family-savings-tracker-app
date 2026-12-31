@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { ListFilter } from 'lucide-react'
-import { ContributionsTable } from '@/components/contributions-table'
 import { HistoryFilters } from '@/components/history/history-filters'
+import { HistoryTable } from '@/components/history/history-table'
 import { PageHeader } from '@/components/page-header'
 import {
   Card,
@@ -12,9 +12,10 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { requireSession } from '@/lib/auth-session'
 import { isValidMonthKey, recentMonths } from '@/lib/date'
 import { getI18n } from '@/lib/i18n/server'
-import { getContributions, getMembers } from '@/lib/queries'
+import { getHistoryEntries, getMembers } from '@/lib/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -23,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const VALID_METHODS = new Set(['cash', 'transfer'])
 const VALID_STATUSES = new Set(['pending', 'approved', 'rejected'])
+const VALID_TYPES = new Set(['contribution', 'withdrawal'])
 
 export default async function HistoryPage({
   searchParams,
@@ -30,31 +32,47 @@ export default async function HistoryPage({
   searchParams: Promise<{
     member?: string
     month?: string
+    type?: string
     method?: string
     status?: string
   }>
 }) {
+  await requireSession()
   const { t, count, formatDZD, monthLabel } = await getI18n()
   const params = await searchParams
 
   const memberId =
     params.member && /^\d+$/.test(params.member) ? Number(params.member) : undefined
   const month = isValidMonthKey(params.month) ? params.month : undefined
-  const method = params.method && VALID_METHODS.has(params.method) ? params.method : undefined
-  const status = params.status && VALID_STATUSES.has(params.status) ? params.status : undefined
-  const hasFilters = Boolean(memberId || month || method || status)
+  const type =
+    params.type && VALID_TYPES.has(params.type)
+      ? (params.type as 'contribution' | 'withdrawal')
+      : undefined
+  const method =
+    type !== 'withdrawal' && params.method && VALID_METHODS.has(params.method)
+      ? params.method
+      : undefined
+  const status =
+    type !== 'withdrawal' && params.status && VALID_STATUSES.has(params.status)
+      ? params.status
+      : undefined
+  const hasFilters = Boolean(memberId || month || type || method || status)
 
   const [rows, members] = await Promise.all([
-    getContributions({ memberId, month, method, status }),
+    getHistoryEntries({ memberId, month, type, method, status }),
     getMembers(),
   ])
 
-  const approvedTotal = rows
+  const contributionRows = rows.filter((row) => row.kind === 'contribution')
+  const withdrawalRows = rows.filter((row) => row.kind === 'withdrawal')
+
+  const approvedTotal = contributionRows
     .filter((row) => row.status === 'approved')
     .reduce((sum, row) => sum + row.amount, 0)
-  const pendingTotal = rows
+  const pendingTotal = contributionRows
     .filter((row) => row.status === 'pending')
     .reduce((sum, row) => sum + row.amount, 0)
+  const withdrawnTotal = withdrawalRows.reduce((sum, row) => sum + row.amount, 0)
 
   const memberOptions = [
     { value: 'all', label: t('allMembers') },
@@ -75,13 +93,14 @@ export default async function HistoryPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('contributionRecords')}</CardTitle>
+          <CardTitle>{t('historyRecords')}</CardTitle>
           <CardDescription>
             {t('historySummary', {
-              contributions: count(rows.length, 'contribution'),
+              entries: count(rows.length, 'ledgerEntry'),
               scope: hasFilters ? t('filteredByCurrent') : t('inTotal'),
               approved: formatDZD(approvedTotal),
               pending: formatDZD(pendingTotal),
+              withdrawn: formatDZD(withdrawnTotal),
             })}
           </CardDescription>
         </CardHeader>
@@ -99,7 +118,7 @@ export default async function HistoryPage({
               </EmptyHeader>
             </Empty>
           ) : (
-            <ContributionsTable rows={rows} />
+            <HistoryTable rows={rows} />
           )}
         </CardContent>
       </Card>

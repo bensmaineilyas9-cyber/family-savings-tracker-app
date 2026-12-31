@@ -6,7 +6,6 @@ import {
   CalendarDaysIcon,
   CheckIcon,
   Loader2Icon,
-  UserRoundCheckIcon,
   XIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -32,12 +31,10 @@ export type PendingContribution = {
   id: number
   memberId: number
   memberName: string
-  relation: string
+  avatarUrl: string | null
   amount: number
   paidOn: string
   method: string
-  recipient: string
-  reference: string | null
   receiptFilename: string | null
 }
 
@@ -176,27 +173,19 @@ export function PendingReviewList({ items }: { items: PendingContribution[] }) {
               className="flex flex-col gap-4 rounded-xl border border-border bg-background p-4 lg:flex-row lg:items-center lg:justify-between"
             >
               <div className="flex min-w-0 items-start gap-3">
-                <MemberAvatar name={item.memberName} seed={item.memberId} />
+                <MemberAvatar
+                  name={item.memberName}
+                  avatarUrl={item.avatarUrl}
+                  seed={item.memberId}
+                />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">
-                    {item.memberName}{' '}
-                    <span className="font-normal text-muted-foreground">· {item.relation}</span>
-                  </p>
+                  <p className="text-sm font-medium">{item.memberName}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarDaysIcon className="size-3.5" aria-hidden />
                       {formatDate(item.paidOn)}
                     </span>
                     <MethodLabel method={item.method} />
-                    <span className="inline-flex items-center gap-1.5">
-                      <UserRoundCheckIcon className="size-3.5" aria-hidden />
-                      {t('inlineReceivedBy', { name: item.recipient })}
-                    </span>
-                    {item.reference ? (
-                      <span className={item.method === 'transfer' ? undefined : 'font-mono'}>
-                        {t('inlineReference', { ref: item.reference })}
-                      </span>
-                    ) : null}
                     {item.receiptFilename ? (
                       <ReceiptLink
                         href={`/api/receipts/${item.id}`}

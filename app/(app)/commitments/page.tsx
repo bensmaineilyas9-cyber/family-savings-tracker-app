@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Separator } from '@/components/ui/separator'
+import { requireSession } from '@/lib/auth-session'
 import { currentMonth, isValidMonthKey } from '@/lib/date'
 import { percentOf } from '@/lib/format'
 import { getI18n } from '@/lib/i18n/server'
@@ -39,6 +40,8 @@ export default async function CommitmentsPage({
   searchParams: Promise<{ month?: string }>
 }) {
   const { t, count, currency, formatNumber, monthLabel, monthLabelShort } = await getI18n()
+  const session = await requireSession()
+  const isAdmin = session.user.role === 'admin'
   const params = await searchParams
   const thisMonth = currentMonth()
   const month =
@@ -99,7 +102,9 @@ export default async function CommitmentsPage({
         <CardHeader>
           <CardTitle>{t('commitmentsForMonth', { month: monthLabel(month) })}</CardTitle>
           <CardDescription>
-            {t('commitmentsTableDesc', { month: monthLabel(month) })}
+            {isAdmin
+              ? t('commitmentsTableDesc', { month: monthLabel(month) })
+              : t('commitmentsTableDescMember', { month: monthLabel(month) })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -120,12 +125,13 @@ export default async function CommitmentsPage({
                   {index > 0 ? <Separator className="my-4" /> : null}
                   <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
                     <div className="flex min-w-0 items-center gap-3 md:w-52 md:shrink-0">
-                      <MemberAvatar name={row.name} seed={row.memberId} />
+                      <MemberAvatar
+                        name={row.name}
+                        avatarUrl={row.avatarUrl}
+                        seed={row.memberId}
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{row.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {row.relation}
-                        </p>
                       </div>
                     </div>
 
@@ -154,17 +160,19 @@ export default async function CommitmentsPage({
                       />
                     </div>
 
-                    <div className="md:shrink-0">
-                      <CommitmentForm
-                        memberId={row.memberId}
-                        month={month}
-                        expected={row.expected}
-                        declared={row.declared}
-                        sourceMonthLabel={
-                          row.sourceMonth ? monthLabelShort(row.sourceMonth) : null
-                        }
-                      />
-                    </div>
+                    {isAdmin ? (
+                      <div className="md:shrink-0">
+                        <CommitmentForm
+                          memberId={row.memberId}
+                          month={month}
+                          expected={row.expected}
+                          declared={row.declared}
+                          sourceMonthLabel={
+                            row.sourceMonth ? monthLabelShort(row.sourceMonth) : null
+                          }
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 </Fragment>
               ))}

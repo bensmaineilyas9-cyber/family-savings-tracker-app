@@ -8,19 +8,22 @@ import {
 import { getI18n } from '@/lib/i18n/server'
 
 export async function SavingsHero({
-  total,
+  approved,
+  withdrawn,
   pending,
   approvedCount,
   memberCount,
   firstMonth,
 }: {
-  total: number
+  approved: number
+  withdrawn: number
   pending: number
   approvedCount: number
   memberCount: number
   firstMonth: string | null
 }) {
   const { t, count, currency, formatDZD, formatNumber, monthLabel } = await getI18n()
+  const total = Math.max(approved - withdrawn, 0)
   const allRecorded = total + pending
   const validatedWidth = allRecorded > 0 ? (total / allRecorded) * 100 : 100
   const pendingWidth = allRecorded > 0 ? (pending / allRecorded) * 100 : 0
@@ -45,7 +48,7 @@ export async function SavingsHero({
           <div
             role="img"
             aria-label={t('heroBarAria', {
-              approved: formatDZD(total),
+              available: formatDZD(total),
               pending: formatDZD(pending),
             })}
             className="flex h-2.5 w-full overflow-hidden rounded-full bg-primary-foreground/15"
@@ -65,10 +68,19 @@ export async function SavingsHero({
             <div className="flex items-center gap-2">
               <dt className="flex items-center gap-1.5">
                 <span aria-hidden className="size-2 rounded-full bg-primary-foreground/90" />
-                {t('approved')}
+                {t('netBalance')}
               </dt>
               <dd className="font-mono text-[13px] text-primary-foreground">
                 {formatDZD(total)}
+              </dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center gap-1.5">
+                <span aria-hidden className="size-2 rounded-full bg-chart-3" />
+                {t('totalWithdrawn')}
+              </dt>
+              <dd className="font-mono text-[13px] text-primary-foreground">
+                {formatDZD(withdrawn)}
               </dd>
             </div>
             <div className="flex items-center gap-2">

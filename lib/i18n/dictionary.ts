@@ -17,13 +17,17 @@ const ar = {
   navMembers: 'الأعضاء',
   navCommitments: 'الالتزامات',
   navContributions: 'المساهمات',
+  navWithdrawals: 'السحوبات',
+  navWithdrawalsShort: 'السحب',
   navHistory: 'السجل',
 
   metaDashboard: 'لوحة التحكم',
   metaMembers: 'الأعضاء',
   metaCommitments: 'الالتزامات الشهرية',
   metaContributions: 'المساهمات',
+  metaWithdrawals: 'السحوبات',
   metaHistory: 'السجل',
+  metaProfile: 'الملف الشخصي',
 
   cancel: 'إلغاء',
   close: 'إغلاق',
@@ -50,9 +54,11 @@ const ar = {
   detailsAria: 'التفاصيل',
 
   totalSavings: 'إجمالي المدخرات المتراكمة',
+  netBalance: 'الرصيد الصافي',
+  totalWithdrawn: 'إجمالي المسحوبات',
   approved: 'مُصادَق عليها',
   pendingApproval: 'بانتظار المصادقة',
-  heroBarAria: '{approved} مُصادَق عليها، {pending} بانتظار المصادقة',
+  heroBarAria: '{available} متاح، {pending} بانتظار المصادقة',
   heroSummary: '{contributions} من {members}{since}.',
   heroSince: '، منذ {month}',
 
@@ -71,8 +77,18 @@ const ar = {
   noContributionsYet: 'لا توجد مساهمات بعد',
   noContributionsYetDesc: 'سجّل أول دفعة وستظهر هنا بمجرد المصادقة عليها.',
 
+  memberShares: 'حصة كل عضو من الرصيد',
+  memberSharesDesc: 'نصيب كل عضو من صافي الرصيد الحالي ({total}).',
+  memberSharesAria: 'حصص الأعضاء من الرصيد',
+  viewMembers: 'عرض الأعضاء',
+  noBalanceToShare: 'لا يوجد رصيد موزّع بعد',
+  noBalanceToShareDesc: 'بمجرد المصادقة على مساهمة سيظهر نصيب كل عضو هنا.',
+  memberShareAria: '{name}: {percent}% من إجمالي الرصيد',
+
   contributionsDesc:
     'سجّل كل دفعة عند استلامها، ثم صادق عليها بعد استلام النقد أو وصول التحويل.',
+  contributionsDescMember:
+    'سجّل مساهماتك في الصندوق وتابع حالتها حتى يصادق عليها المسؤول.',
   approvalOverviewAria: 'نظرة عامة على المصادقة',
   pendingForReview: '{count} للمراجعة.',
   approvedThisMonth: 'المُصادَق عليه هذا الشهر',
@@ -85,23 +101,41 @@ const ar = {
   recentSixDesc: 'أحدث ستة قيود مسجّلة في السجل.',
   firstContributionHint: 'سجّل أول دفعة لفتح السجل.',
 
+  withdrawalsDesc:
+    'سجّل المبالغ التي سحبها الأعضاء من الصندوق. يُخصم كل سحب فورًا من رصيد العضو المتاح.',
+  recordWithdrawal: 'تسجيل سحب',
+  withdrawalRecords: 'سجلات السحوبات',
+  withdrawalRecordsDesc: 'جميع عمليات السحب المسجّلة، الأحدث أولًا.',
+  noWithdrawalsYet: 'لا توجد عمليات سحب بعد',
+  noWithdrawalsYetDesc: 'سجّل أول عملية سحب لتظهر هنا.',
+  withdrawnThisMonth: 'المسحوب هذا الشهر',
+  remainingFundBalance: 'الرصيد المتبقي في الصندوق',
+  remainingBalanceCaption: 'بعد خصم جميع السحوبات.',
+  withdrawalsOverviewAria: 'نظرة عامة على السحوبات',
+  withdrawalsInMonth: '{count} في {month}.',
+  withdrawalsCountTotal: '{count} في الإجمالي.',
+
   historyDesc:
-    'جميع المساهمات المسجّلة في صندوق العائلة، الأحدث أولًا. صفِّ النتائج حسب العضو أو الشهر أو طريقة الدفع أو الحالة.',
+    'جميع المساهمات والسحوبات المسجّلة في صندوق العائلة، الأحدث أولًا. صفِّ النتائج حسب العضو أو الشهر أو النوع أو طريقة الدفع أو الحالة.',
   allMembers: 'كل الأعضاء',
   allMonths: 'كل الأشهر',
   allMethods: 'كل الطرق',
   allStatuses: 'كل الحالات',
-  contributionRecords: 'سجلات المساهمات',
+  allTypes: 'كل الأنواع',
+  typeContribution: 'مساهمة',
+  typeWithdrawal: 'سحب',
+  historyRecords: 'سجل الحركات',
   filteredByCurrent: 'حسب عوامل التصفية الحالية',
   inTotal: 'في الإجمالي',
   historySummary:
-    '{contributions} {scope} · {approved} مُصادَق عليها · {pending} قيد الانتظار',
-  noMatchingContributions: 'لا توجد مساهمات مطابقة',
+    '{entries} {scope} · {approved} مُصادَق عليها · {pending} قيد الانتظار · {withdrawn} مسحوبة',
+  noMatchingContributions: 'لا توجد حركات مطابقة',
   noFilterMatchDesc: 'لا شيء يطابق عوامل التصفية الحالية. جرّب مسح أحدها.',
-  historyEmptyDesc: 'بمجرد تسجيل مساهمة ستظهر هنا.',
+  historyEmptyDesc: 'بمجرد تسجيل مساهمة أو سحب ستظهر هنا.',
 
   filterMember: 'العضو',
   filterMonth: 'الشهر',
+  filterType: 'النوع',
   filterMethod: 'طريقة الدفع',
   filterStatus: 'الحالة',
   clearFilters: 'مسح عوامل التصفية',
@@ -123,9 +157,6 @@ const ar = {
   addMemberDesc: 'يعلن الأعضاء تعهّدًا شهريًا ويسجّلون مساهماتهم.',
   fullName: 'الاسم الكامل',
   namePlaceholder: 'مثال: كريم بن علي',
-  relation: 'صلة القرابة',
-  relationPlaceholder: 'مثال: الأب، العمة، ابن العم',
-  phone: 'الهاتف',
   monthlyPledgeCurrencyOptional: '(دج، اختياري)',
   example10000: 'مثال: 10000',
   monthlyHelp: 'يحدّد تعهّد هذا الشهر، ويمكن تغييره في أي وقت من صفحة الالتزامات.',
@@ -163,13 +194,12 @@ const ar = {
 
   colDate: 'التاريخ',
   colMember: 'العضو',
+  colType: 'النوع',
+  colDetails: 'التفاصيل',
+  colNote: 'ملاحظة',
   colMethod: 'الطريقة',
-  colReceivedBy: 'استلمها',
-  colReference: 'المرجع',
   colStatus: 'الحالة',
   colAmount: 'المبلغ',
-  inlineReceivedBy: 'استلمها: {name}',
-  inlineReference: 'المرجع: {ref}',
   viewReceipt: 'عرض الوصل',
   viewReceiptAria: 'عرض وصل دفع {name} بتاريخ {date}',
   unitKb: 'ك.ب',
@@ -181,6 +211,7 @@ const ar = {
   statusApproved: 'مُصادَق عليها',
   statusRejected: 'مرفوضة',
   statusPending: 'قيد الانتظار',
+  statusCompleted: 'مكتمل',
   commitmentMet: 'تم الوفاء بالتعهّد',
   commitmentPendingReview: 'بانتظار المراجعة',
   commitmentPartial: 'جزئي',
@@ -197,6 +228,20 @@ const ar = {
   approve: 'مصادقة',
   reject: 'رفض',
 
+  recordWithdrawalDesc: 'سيُخصم المبلغ من رصيد العضو المتاح فورًا.',
+  withdrawalDate: 'تاريخ السحب',
+  withdrawalNote: 'السبب / ملاحظة',
+  withdrawalNotePlaceholder: 'مثال: مصاريف دراسية، ظرف طارئ…',
+  withdrawalNoteHelp: 'اختياري — أضف سبب السحب للتوضيح في السجل.',
+  withdrawalAvailableBalance: 'الرصيد المتاح: {amount}',
+  withdrawalNoBalance: 'لا يوجد أعضاء لديهم رصيد متاح للسحب.',
+  recordWithdrawalSubmit: 'تسجيل السحب',
+  chooseWithdrawalMemberError: 'اختر العضو الذي قام بالسحب.',
+  errWithdrawnOn: 'اختر تاريخ سحب صالحًا.',
+  errWithdrawnFuture: 'لا يمكن أن يكون تاريخ السحب في المستقبل.',
+  errInsufficientBalance: 'المبلغ يتجاوز رصيد {name} المتاح ({balance}).',
+  okWithdrawalRecorded: 'تم تسجيل سحب {amount} لـ {name}.',
+
   chooseMemberError: 'اختر العضو صاحب المساهمة.',
   amountFormatError: 'أدخل المبلغ بالدينار (أرقامًا صحيحة فقط).',
   memberLabel: 'العضو',
@@ -204,18 +249,10 @@ const ar = {
   amountLabel: 'المبلغ (دج)',
   paymentDate: 'تاريخ الدفع',
   paymentMethod: 'طريقة الدفع',
-  receivedBy: 'استلمها',
-  recipientPlaceholder: 'من استلم المبلغ؟',
-  referenceLabel: 'المرجع',
-  referencePlaceholderTransfer: 'مثال: كريم بن علي',
-  referencePlaceholderCash: 'مثال: وصل رقم 0412',
-  referenceHelpTransfer:
-    'اسم المستلم كما هو مكتوب في وصل التحويل (PDF) — يُملأ تلقائيًا عند إرفاق الوصل.',
-  referenceHelpCash: 'اختياري — رقم وصل أو ملاحظة للتحقق لاحقًا.',
   receiptLabelTransfer: 'وصل التحويل (PDF)',
   receiptLabelCash: 'وصل الدفع (PDF)',
   receiptHelpTransfer:
-    'مستحسن — أرفق وصل التحويل البنكي بصيغة PDF ليُقرأ منه اسم المستلم تلقائيًا. يمكنك التسجيل بدونه مع تنبيه بغياب الوصل.',
+    'مستحسن — أرفق وصل التحويل البنكي بصيغة PDF. يمكنك التسجيل بدونه مع تنبيه بغياب الوصل.',
   receiptHelpCash: 'اختياري — أرفق وصل الدفع بصيغة PDF إن وُجد.',
   receiptMissingWarning:
     'لم يُرفق وصل التحويل — ستُسجَّل المساهمة مع الإشارة إلى أن الوصل مفقود.',
@@ -223,18 +260,12 @@ const ar = {
   receiptChoose: 'اختيار ملف PDF',
   receiptReplace: 'تغيير الملف',
   receiptRemove: 'إزالة الملف',
-  receiptScanning: 'جارٍ قراءة المستلم من الوصل…',
-  receiptExtracted: 'تمت قراءة المستلم من الوصل وملء المرجع — يمكنك تعديله.',
-  receiptExtractFailed:
-    'لم نتمكن من قراءة المستلم تلقائيًا — اكتبه كما هو مكتوب في الوصل.',
   receiptNotPdf: 'الملف يجب أن يكون بصيغة PDF فقط.',
-  receiptTooLarge: 'حجم الملف يتجاوز 5 ميغابايت.',
+  receiptTooLarge: 'حجم الملف يتجاوز 4 ميغابايت.',
   recordSubmit: 'تسجيل المساهمة',
   recordDesc: 'تُحفظ المساهمات الجديدة قيد الانتظار إلى أن يصادق عليها المسؤول.',
 
   errName: 'أدخل اسمًا بين حرفين و60 حرفًا.',
-  errRelation: 'أدخل صلة القرابة، مثل الأب أو ابن العم.',
-  errPhone: 'رقم الهاتف طويل جدًا.',
   errMonthly: 'يجب أن يكون التعهّد الشهري عددًا صحيحًا من الدينارات.',
   errMemberNotFound: 'العضو غير موجود.',
   okMemberAdded: 'تمت إضافة {name} إلى الصندوق.',
@@ -249,10 +280,7 @@ const ar = {
   errPaidOn: 'اختر تاريخ دفع صالحًا.',
   errFutureDate: 'لا يمكن أن يكون تاريخ الدفع في المستقبل.',
   errMethod: 'اختر نقدًا أو تحويلًا بنكيًا.',
-  errRecipient: 'أدخل اسم من استلم المبلغ.',
-  errReference: 'اجعل المرجع أقل من 60 حرفًا.',
-  errReferenceRequired: 'اكتب اسم المستلم كما هو مكتوب في وصل التحويل.',
-  errReceiptInvalid: 'ملف الوصل غير صالح — أرفق ملف PDF بحجم أقل من 5 ميغابايت.',
+  errReceiptInvalid: 'ملف الوصل غير صالح — أرفق ملف PDF بحجم أقل من 4 ميغابايت.',
   errReceiptUpload: 'تعذّر رفع وصل الدفع — حاول مرة أخرى.',
   errInactiveContribution: '{name} غير نشط ولا يمكنه تسجيل مساهمات.',
   okContributionRecorded: 'تم تسجيل مساهمة بقيمة {amount} — بانتظار المصادقة.',
@@ -262,6 +290,76 @@ const ar = {
   errAlreadyReviewed: 'تمت مراجعة هذه المساهمة بالفعل.',
   okContributionApproved: 'تمت المصادقة على مساهمة بقيمة {amount}.',
   okContributionRejected: 'تم رفض مساهمة بقيمة {amount}.',
+
+  metaLogin: 'تسجيل الدخول',
+  loginTitle: 'تسجيل الدخول إلى صندوق',
+  loginDesc: 'أدخل بيانات حسابك للوصول إلى صندوق العائلة.',
+  emailLabel: 'البريد الإلكتروني',
+  passwordLabel: 'كلمة المرور',
+  signIn: 'تسجيل الدخول',
+  signingIn: 'جارٍ تسجيل الدخول…',
+  signOut: 'تسجيل الخروج',
+  accountMenuAria: 'قائمة حساب {name}',
+  myProfile: 'ملفي الشخصي',
+  roleAdmin: 'مسؤول',
+  roleMember: 'عضو',
+  loginNoRegistration:
+    'لا يوجد تسجيل ذاتي — يضيف مسؤول الصندوق حسابات الأعضاء.',
+  authInvalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+  authAccountDisabled: 'هذا الحساب معطّل. تواصل مع مسؤول الصندوق.',
+  authTooManyAttempts: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.',
+  authSignInFailed: 'تعذّر تسجيل الدخول. حاول مرة أخرى.',
+  authSignOutFailed: 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
+  errAuthRequired: 'يجب تسجيل الدخول أولاً.',
+  errAdminOnly: 'هذا الإجراء متاح لمسؤول الصندوق فقط.',
+  errMemberAccountUnlinked: 'حساب العضو غير مرتبط بسجل عضو.',
+  errEmail: 'أدخل بريدًا إلكترونيًا صالحًا.',
+  errEmailInUse: 'هذا البريد الإلكتروني مستخدم بالفعل.',
+  errPassword: 'يجب أن تتكوّن كلمة المرور من 8 إلى 128 حرفًا.',
+  errAccountCreate: 'تعذّر إنشاء حساب الدخول للعضو.',
+  errAccountUpdate: 'تعذّر تحديث حساب الدخول.',
+  errDefaultPasswordMissing:
+    'لم يتم ضبط كلمة المرور الافتراضية للأعضاء الجدد. تواصل مع مسؤول النظام.',
+  loginCredentials: 'بيانات الدخول',
+  loginEmail: 'البريد الإلكتروني للدخول',
+  loginEmailHelp: 'يستخدمه العضو لتسجيل الدخول.',
+  loginEmailNoAccountHelp:
+    'اتركه فارغًا إن لم ترغب بإنشاء حساب دخول الآن.',
+  defaultPasswordHelp:
+    'تُعيَّن كلمة مرور افتراضية تلقائيًا عند إنشاء حساب الدخول، ويمكن للعضو تغييرها من صفحة ملفه الشخصي.',
+  lockedMemberHelp:
+    'تُسجَّل المساهمات باسمك فقط وتُرسل إلى المسؤول للمصادقة.',
+  profileNoMemberDesc:
+    'حسابك غير مرتبط بسجل عضو، لذلك لا يمكن تغيير الصورة الرمزية.',
+  profileTitle: 'الملف الشخصي',
+  profileDesc: 'أدر صورتك الرمزية وكلمة مرور حسابك.',
+  profileRoleLabel: 'نوع الحساب',
+  profileJoinedLabel: 'تاريخ الانضمام',
+  avatarSectionTitle: 'الصورة الرمزية',
+  avatarSectionDesc: 'ولّد صورة رمزية عشوائية جديدة لحسابك.',
+  regenerateAvatar: 'توليد صورة جديدة',
+  regeneratingAvatar: 'جارٍ التوليد…',
+  okAvatarUpdated: 'تم تحديث الصورة الرمزية.',
+  errAvatarUpdate: 'تعذّر تحديث الصورة الرمزية.',
+  passwordSectionTitle: 'تغيير كلمة المرور',
+  passwordSectionDesc:
+    'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة. سيتم تسجيل الخروج من الجلسات الأخرى.',
+  currentPassword: 'كلمة المرور الحالية',
+  newPassword: 'كلمة المرور الجديدة',
+  confirmNewPassword: 'تأكيد كلمة المرور الجديدة',
+  passwordMinHelp: 'من 8 إلى 128 حرفًا.',
+  updatePassword: 'حفظ كلمة المرور',
+  updatingPassword: 'جارٍ الحفظ…',
+  okPasswordUpdated:
+    'تم تحديث كلمة المرور. تم تسجيل الخروج من الجلسات الأخرى.',
+  errCurrentPasswordRequired: 'أدخل كلمة المرور الحالية.',
+  errCurrentPasswordIncorrect: 'كلمة المرور الحالية غير صحيحة.',
+  errPasswordMismatch: 'كلمتا المرور الجديدتان غير متطابقتين.',
+  errPasswordSame: 'يجب أن تختلف كلمة المرور الجديدة عن الحالية.',
+  errPasswordUpdate: 'تعذّر تحديث كلمة المرور. حاول مرة أخرى.',
+  recentMineDesc: 'آخر مساهماتك المسجّلة.',
+  commitmentsTableDescMember:
+    'نظرة على التزامات الأعضاء وتقدّمهم خلال {month}.',
 } as const
 
 export type TranslationKey = keyof typeof ar
@@ -283,13 +381,17 @@ const fr: Record<TranslationKey, string> = {
   navMembers: 'Membres',
   navCommitments: 'Engagements',
   navContributions: 'Contributions',
+  navWithdrawals: 'Retraits',
+  navWithdrawalsShort: 'Retraits',
   navHistory: 'Registre',
 
   metaDashboard: 'Tableau de bord',
   metaMembers: 'Membres',
   metaCommitments: 'Engagements mensuels',
   metaContributions: 'Contributions',
+  metaWithdrawals: 'Retraits',
   metaHistory: 'Registre',
+  metaProfile: 'Profil',
 
   cancel: 'Annuler',
   close: 'Fermer',
@@ -316,9 +418,11 @@ const fr: Record<TranslationKey, string> = {
   detailsAria: 'Détails',
 
   totalSavings: 'Épargne totale accumulée',
+  netBalance: 'Solde net',
+  totalWithdrawn: 'Total retiré',
   approved: 'Validées',
   pendingApproval: 'En attente de validation',
-  heroBarAria: '{approved} validées, {pending} en attente de validation',
+  heroBarAria: '{available} disponible, {pending} en attente de validation',
   heroSummary: '{contributions} pour {members}{since}.',
   heroSince: ', depuis {month}',
 
@@ -339,8 +443,19 @@ const fr: Record<TranslationKey, string> = {
   noContributionsYetDesc:
     'Enregistrez un premier paiement : il apparaîtra ici dès sa validation.',
 
+  memberShares: 'Part de chaque membre dans le solde',
+  memberSharesDesc: 'La part de chaque membre dans le solde net actuel ({total}).',
+  memberSharesAria: 'Répartition du solde entre les membres',
+  viewMembers: 'Voir les membres',
+  noBalanceToShare: 'Aucun solde à répartir pour l’instant',
+  noBalanceToShareDesc:
+    'Dès qu’une contribution est validée, la part de chaque membre apparaîtra ici.',
+  memberShareAria: '{name} : {percent} % du solde total',
+
   contributionsDesc:
     'Enregistrez chaque paiement à sa réception, puis validez-le une fois les espèces reçues ou le virement arrivé.',
+  contributionsDescMember:
+    'Enregistrez vos contributions à la caisse et suivez leur validation par l’administrateur.',
   approvalOverviewAria: 'Vue d’ensemble des validations',
   pendingForReview: '{count} à vérifier.',
   approvedThisMonth: 'Validé ce mois-ci',
@@ -353,23 +468,41 @@ const fr: Record<TranslationKey, string> = {
   recentSixDesc: 'Les six dernières écritures du registre.',
   firstContributionHint: 'Enregistrez un premier paiement pour ouvrir le registre.',
 
+  withdrawalsDesc:
+    'Enregistrez les montants retirés de la caisse par les membres. Chaque retrait est immédiatement déduit du solde disponible du membre.',
+  recordWithdrawal: 'Enregistrer un retrait',
+  withdrawalRecords: 'Historique des retraits',
+  withdrawalRecordsDesc: 'Tous les retraits enregistrés, du plus récent au plus ancien.',
+  noWithdrawalsYet: 'Aucun retrait pour l’instant',
+  noWithdrawalsYetDesc: 'Enregistrez un premier retrait pour le voir apparaître ici.',
+  withdrawnThisMonth: 'Retiré ce mois-ci',
+  remainingFundBalance: 'Solde restant de la caisse',
+  remainingBalanceCaption: 'Après déduction de tous les retraits.',
+  withdrawalsOverviewAria: 'Vue d’ensemble des retraits',
+  withdrawalsInMonth: '{count} en {month}.',
+  withdrawalsCountTotal: '{count} au total.',
+
   historyDesc:
-    'Toutes les contributions enregistrées dans la caisse, de la plus récente à la plus ancienne. Filtrez par membre, mois, moyen de paiement ou statut.',
+    'Toutes les contributions et tous les retraits enregistrés dans la caisse, du plus récent au plus ancien. Filtrez par membre, mois, type, moyen de paiement ou statut.',
   allMembers: 'Tous les membres',
   allMonths: 'Tous les mois',
   allMethods: 'Tous les moyens',
   allStatuses: 'Tous les statuts',
-  contributionRecords: 'Écritures de contributions',
+  allTypes: 'Tous les types',
+  typeContribution: 'Contribution',
+  typeWithdrawal: 'Retrait',
+  historyRecords: 'Écritures du registre',
   filteredByCurrent: 'selon les filtres actuels',
   inTotal: 'au total',
   historySummary:
-    '{contributions} {scope} · {approved} validées · {pending} en attente',
-  noMatchingContributions: 'Aucune contribution correspondante',
+    '{entries} {scope} · {approved} validées · {pending} en attente · {withdrawn} retirées',
+  noMatchingContributions: 'Aucune écriture correspondante',
   noFilterMatchDesc: 'Rien ne correspond aux filtres actuels. Essayez d’en retirer un.',
-  historyEmptyDesc: 'Dès qu’une contribution est enregistrée, elle apparaîtra ici.',
+  historyEmptyDesc: 'Dès qu’une contribution ou un retrait est enregistré, il apparaîtra ici.',
 
   filterMember: 'Membre',
   filterMonth: 'Mois',
+  filterType: 'Type',
   filterMethod: 'Moyen de paiement',
   filterStatus: 'Statut',
   clearFilters: 'Effacer les filtres',
@@ -392,9 +525,6 @@ const fr: Record<TranslationKey, string> = {
   addMemberDesc: 'Les membres déclarent un engagement mensuel et enregistrent leurs contributions.',
   fullName: 'Nom complet',
   namePlaceholder: 'Ex. : Karim Benali',
-  relation: 'Lien de parenté',
-  relationPlaceholder: 'Ex. : Père, tante, cousin',
-  phone: 'Téléphone',
   monthlyPledgeCurrencyOptional: '(DA, facultatif)',
   example10000: 'Ex. : 10000',
   monthlyHelp:
@@ -434,13 +564,12 @@ const fr: Record<TranslationKey, string> = {
 
   colDate: 'Date',
   colMember: 'Membre',
+  colType: 'Type',
+  colDetails: 'Détails',
+  colNote: 'Note',
   colMethod: 'Moyen',
-  colReceivedBy: 'Reçu par',
-  colReference: 'Référence',
   colStatus: 'Statut',
   colAmount: 'Montant',
-  inlineReceivedBy: 'Reçue par : {name}',
-  inlineReference: 'Référence : {ref}',
   viewReceipt: 'Voir le reçu',
   viewReceiptAria: 'Voir le reçu de {name} daté du {date}',
   unitKb: 'Ko',
@@ -452,6 +581,7 @@ const fr: Record<TranslationKey, string> = {
   statusApproved: 'Validée',
   statusRejected: 'Refusée',
   statusPending: 'En attente',
+  statusCompleted: 'Effectué',
   commitmentMet: 'Engagement honoré',
   commitmentPendingReview: 'En attente de vérification',
   commitmentPartial: 'Partiel',
@@ -468,6 +598,22 @@ const fr: Record<TranslationKey, string> = {
   approve: 'Valider',
   reject: 'Refuser',
 
+  recordWithdrawalDesc:
+    'Le montant sera immédiatement déduit du solde disponible du membre.',
+  withdrawalDate: 'Date du retrait',
+  withdrawalNote: 'Motif / note',
+  withdrawalNotePlaceholder: 'Ex. : frais de scolarité, imprévu…',
+  withdrawalNoteHelp: 'Facultatif — ajoutez le motif du retrait pour le registre.',
+  withdrawalAvailableBalance: 'Solde disponible : {amount}',
+  withdrawalNoBalance: 'Aucun membre ne dispose d’un solde disponible.',
+  recordWithdrawalSubmit: 'Enregistrer le retrait',
+  chooseWithdrawalMemberError: 'Choisissez le membre concerné par le retrait.',
+  errWithdrawnOn: 'Choisissez une date de retrait valide.',
+  errWithdrawnFuture: 'La date du retrait ne peut pas être dans le futur.',
+  errInsufficientBalance:
+    'Le montant dépasse le solde disponible de {name} ({balance}).',
+  okWithdrawalRecorded: 'Retrait de {amount} enregistré pour {name}.',
+
   chooseMemberError: 'Choisissez le membre concerné par la contribution.',
   amountFormatError: 'Saisissez le montant en dinars (chiffres entiers uniquement).',
   memberLabel: 'Membre',
@@ -475,18 +621,10 @@ const fr: Record<TranslationKey, string> = {
   amountLabel: 'Montant (DA)',
   paymentDate: 'Date du paiement',
   paymentMethod: 'Moyen de paiement',
-  receivedBy: 'Reçue par',
-  recipientPlaceholder: 'Qui a reçu le montant ?',
-  referenceLabel: 'Référence',
-  referencePlaceholderTransfer: 'Ex. : Karim Benali',
-  referencePlaceholderCash: 'Ex. : reçu n° 0412',
-  referenceHelpTransfer:
-    'Nom du bénéficiaire tel qu’il figure sur le reçu du virement (PDF) — rempli automatiquement dès que le reçu est joint.',
-  referenceHelpCash: 'Facultatif — numéro de reçu ou note à vérifier plus tard.',
   receiptLabelTransfer: 'Reçu du virement (PDF)',
   receiptLabelCash: 'Reçu de paiement (PDF)',
   receiptHelpTransfer:
-    'Recommandé — joignez le reçu du virement bancaire au format PDF pour lire automatiquement le nom du bénéficiaire. Vous pouvez enregistrer sans reçu, avec un avertissement.',
+    'Recommandé — joignez le reçu du virement bancaire au format PDF. Vous pouvez enregistrer sans reçu, avec un avertissement.',
   receiptHelpCash:
     'Facultatif — joignez le reçu de paiement au format PDF si vous en avez un.',
   receiptMissingWarning:
@@ -495,19 +633,12 @@ const fr: Record<TranslationKey, string> = {
   receiptChoose: 'Choisir un fichier PDF',
   receiptReplace: 'Changer le fichier',
   receiptRemove: 'Retirer le fichier',
-  receiptScanning: 'Lecture du bénéficiaire sur le reçu…',
-  receiptExtracted:
-    'Bénéficiaire lu sur le reçu et reporté dans la référence — vous pouvez le modifier.',
-  receiptExtractFailed:
-    'Lecture automatique impossible — saisissez le nom tel qu’il figure sur le reçu.',
   receiptNotPdf: 'Le fichier doit être au format PDF uniquement.',
-  receiptTooLarge: 'Le fichier dépasse 5 Mo.',
+  receiptTooLarge: 'Le fichier dépasse 4 Mo.',
   recordSubmit: 'Enregistrer la contribution',
   recordDesc: 'Les nouvelles contributions restent en attente jusqu’à leur validation.',
 
   errName: 'Saisissez un nom de 2 à 60 caractères.',
-  errRelation: 'Indiquez le lien de parenté, par exemple Père ou Cousin.',
-  errPhone: 'Le numéro de téléphone est trop long.',
   errMonthly: 'L’engagement mensuel doit être un nombre entier de dinars.',
   errMemberNotFound: 'Membre introuvable.',
   okMemberAdded: '{name} a été ajouté à la caisse.',
@@ -522,11 +653,7 @@ const fr: Record<TranslationKey, string> = {
   errPaidOn: 'Choisissez une date de paiement valide.',
   errFutureDate: 'La date de paiement ne peut pas être dans le futur.',
   errMethod: 'Choisissez espèces ou virement bancaire.',
-  errRecipient: 'Indiquez le nom de la personne qui a reçu le montant.',
-  errReference: 'La référence doit contenir moins de 60 caractères.',
-  errReferenceRequired:
-    'Indiquez le nom du bénéficiaire tel qu’il figure sur le reçu du virement.',
-  errReceiptInvalid: 'Reçu invalide — joignez un fichier PDF de moins de 5 Mo.',
+  errReceiptInvalid: 'Reçu invalide — joignez un fichier PDF de moins de 4 Mo.',
   errReceiptUpload: 'Échec de l’envoi du reçu — réessayez.',
   errInactiveContribution: '{name} est inactif et ne peut pas enregistrer de contributions.',
   okContributionRecorded: 'Contribution de {amount} enregistrée — en attente de validation.',
@@ -536,6 +663,85 @@ const fr: Record<TranslationKey, string> = {
   errAlreadyReviewed: 'Cette contribution a déjà été vérifiée.',
   okContributionApproved: 'Contribution de {amount} validée.',
   okContributionRejected: 'Contribution de {amount} refusée.',
+
+  metaLogin: 'Connexion',
+  loginTitle: 'Connexion à Sandouq',
+  loginDesc:
+    'Saisissez les identifiants de votre compte pour accéder à la caisse familiale.',
+  emailLabel: 'Adresse e-mail',
+  passwordLabel: 'Mot de passe',
+  signIn: 'Se connecter',
+  signingIn: 'Connexion…',
+  signOut: 'Déconnexion',
+  accountMenuAria: 'Menu du compte de {name}',
+  myProfile: 'Mon profil',
+  roleAdmin: 'Administrateur',
+  roleMember: 'Membre',
+  loginNoRegistration:
+    'Pas d’inscription libre — l’administrateur crée les comptes des membres.',
+  authInvalidCredentials: 'Adresse e-mail ou mot de passe incorrect.',
+  authAccountDisabled:
+    'Ce compte est désactivé. Contactez l’administrateur de la caisse.',
+  authTooManyAttempts:
+    'Trop de tentatives. Patientez un instant puis réessayez.',
+  authSignInFailed: 'Échec de la connexion. Réessayez.',
+  authSignOutFailed: 'Échec de la déconnexion. Réessayez.',
+  errAuthRequired: 'Vous devez d’abord vous connecter.',
+  errAdminOnly: 'Cette action est réservée à l’administrateur de la caisse.',
+  errMemberAccountUnlinked:
+    'Le compte membre n’est associé à aucune fiche membre.',
+  errEmail: 'Saisissez une adresse e-mail valide.',
+  errEmailInUse: 'Cette adresse e-mail est déjà utilisée.',
+  errPassword: 'Le mot de passe doit contenir entre 8 et 128 caractères.',
+  errAccountCreate:
+    'Impossible de créer le compte de connexion du membre.',
+  errAccountUpdate:
+    'Impossible de mettre à jour le compte de connexion.',
+  errDefaultPasswordMissing:
+    'Le mot de passe par défaut des nouveaux membres n’est pas configuré. Contactez l’administrateur système.',
+  loginCredentials: 'Identifiants de connexion',
+  loginEmail: 'E-mail de connexion',
+  loginEmailHelp: 'Sert au membre pour se connecter.',
+  loginEmailNoAccountHelp:
+    'Laissez vide pour ne pas créer de compte de connexion maintenant.',
+  defaultPasswordHelp:
+    'Un mot de passe par défaut est attribué automatiquement à la création du compte de connexion ; le membre peut le modifier depuis sa page de profil.',
+  lockedMemberHelp:
+    'Les contributions sont enregistrées à votre nom et envoyées à l’administrateur pour validation.',
+  profileNoMemberDesc:
+    'Votre compte n’est associé à aucune fiche membre ; l’avatar ne peut pas être modifié.',
+  profileTitle: 'Mon profil',
+  profileDesc: 'Gérez votre avatar et le mot de passe de votre compte.',
+  profileRoleLabel: 'Rôle',
+  profileJoinedLabel: 'Membre depuis',
+  avatarSectionTitle: 'Avatar',
+  avatarSectionDesc: 'Générez un nouvel avatar aléatoire pour votre compte.',
+  regenerateAvatar: 'Générer un nouvel avatar',
+  regeneratingAvatar: 'Génération…',
+  okAvatarUpdated: 'Votre avatar a été mis à jour.',
+  errAvatarUpdate: 'Impossible de mettre à jour l’avatar.',
+  passwordSectionTitle: 'Changer le mot de passe',
+  passwordSectionDesc:
+    'Saisissez votre mot de passe actuel puis choisissez-en un nouveau. Les autres sessions seront déconnectées.',
+  currentPassword: 'Mot de passe actuel',
+  newPassword: 'Nouveau mot de passe',
+  confirmNewPassword: 'Confirmer le nouveau mot de passe',
+  passwordMinHelp: 'De 8 à 128 caractères.',
+  updatePassword: 'Enregistrer le mot de passe',
+  updatingPassword: 'Enregistrement…',
+  okPasswordUpdated:
+    'Mot de passe mis à jour. Les autres sessions ont été déconnectées.',
+  errCurrentPasswordRequired: 'Saisissez votre mot de passe actuel.',
+  errCurrentPasswordIncorrect: 'Le mot de passe actuel est incorrect.',
+  errPasswordMismatch:
+    'Les deux nouveaux mots de passe ne correspondent pas.',
+  errPasswordSame:
+    'Le nouveau mot de passe doit être différent de l’actuel.',
+  errPasswordUpdate:
+    'Impossible de mettre à jour le mot de passe. Réessayez.',
+  recentMineDesc: 'Vos dernières contributions enregistrées.',
+  commitmentsTableDescMember:
+    'Vue d’ensemble des engagements des membres et de leur avancement pour {month}.',
 }
 
 export const dictionaries: Record<Locale, Record<TranslationKey, string>> = {
@@ -548,6 +754,8 @@ export type CountKind =
   | 'validatedContribution'
   | 'payment'
   | 'validatedPayment'
+  | 'withdrawal'
+  | 'ledgerEntry'
   | 'member'
   | 'activeMember'
   | 'familyMember'
@@ -580,6 +788,18 @@ const arCountForms: Record<CountKind, CountForms> = {
     few: 'دفعات مؤكدة',
     many: 'دفعة مؤكدة',
   },
+  withdrawal: {
+    one: 'عملية سحب واحدة',
+    two: 'عمليتا سحب',
+    few: 'عمليات سحب',
+    many: 'عملية سحب',
+  },
+  ledgerEntry: {
+    one: 'حركة واحدة',
+    two: 'حركتان',
+    few: 'حركات',
+    many: 'حركة',
+  },
   member: { one: 'عضو واحد', two: 'عضوان', few: 'أعضاء', many: 'عضوًا' },
   activeMember: {
     one: 'عضو نشط واحد',
@@ -601,6 +821,8 @@ const frCountForms: Record<CountKind, Pick<CountForms, 'one' | 'many'>> = {
   validatedContribution: { one: 'contribution validée', many: 'contributions validées' },
   payment: { one: 'paiement', many: 'paiements' },
   validatedPayment: { one: 'paiement validé', many: 'paiements validés' },
+  withdrawal: { one: 'retrait', many: 'retraits' },
+  ledgerEntry: { one: 'écriture', many: 'écritures' },
   member: { one: 'membre', many: 'membres' },
   activeMember: { one: 'membre actif', many: 'membres actifs' },
   familyMember: { one: 'membre de la famille', many: 'membres de la famille' },

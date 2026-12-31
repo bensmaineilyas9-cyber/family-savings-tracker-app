@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
+import { getAppSession } from '@/lib/auth-session'
 import { db } from '@/lib/db'
 import { contributions } from '@/lib/db/schema'
 import { getReceipt } from '@/lib/receipts'
@@ -8,6 +9,11 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const session = await getAppSession()
+  if (!session) {
+    return new NextResponse('Unauthorized', { status: 401 })
+  }
+
   const { id } = await params
   if (!/^\d+$/.test(id)) {
     return new NextResponse('Not found', { status: 404 })

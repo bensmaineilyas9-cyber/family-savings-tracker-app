@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { PhoneIcon, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { AddMemberButton } from '@/components/members/add-member-button'
 import { MemberMenu } from '@/components/members/member-menu'
 import { MemberAvatar } from '@/components/member-avatar'
@@ -13,9 +13,10 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { requireSession } from '@/lib/auth-session'
 import { monthOf } from '@/lib/date'
 import { getI18n } from '@/lib/i18n/server'
-import { getMembersWithStats } from '@/lib/queries'
+import { getMemberLogins, getMembersWithStats } from '@/lib/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -24,7 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MembersPage() {
   const { t, formatDZD, monthLabel } = await getI18n()
-  const members = await getMembersWithStats()
+  const session = await requireSession()
+  const isAdmin = session.user.role === 'admin'
+  const [members, logins] = await Promise.all([
+    getMembersWithStats(),
+    isAdmin ? getMemberLogins() : Promise.resolve(new Map<number, { userId: string; email: string }>()),
+  ])
   const activeMembers = members.filter((member) => member.isActive)
   const committedPerMonth = activeMembers.reduce((sum, member) => sum + member.expected, 0)
 
@@ -37,7 +43,7 @@ export default async function MembersPage() {
           total: formatDZD(committedPerMonth),
         })}
       >
-        <AddMemberButton />
+        {isAdmin ? <AddMemberButton /> : null}
       </PageHeader>
 
       {members.length === 0 ? (
@@ -60,7 +66,11 @@ export default async function MembersPage() {
             >
               <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <div className="flex min-w-0 items-start gap-3">
-                  <MemberAvatar name={member.name} seed={member.id} />
+                  <MemberAvatar
+                    name={member.name}
+                    avatarUrl={member.avatarUrl}
+                    seed={member.id}
+                  />
                   <div className="min-w-0">
                     <CardTitle className="flex flex-wrap items-center gap-2">
                       <span className="truncate">{member.name}</span>
@@ -69,20 +79,20 @@ export default async function MembersPage() {
                       ) : null}
                     </CardTitle>
                     <CardDescription>
-                      {member.relation} ·{' '}
                       {t('joinedIn', { month: monthLabel(monthOf(member.joinedOn)) })}
                     </CardDescription>
                   </div>
                 </div>
-                <MemberMenu
-                  member={{
-                    id: member.id,
-                    name: member.name,
-                    relation: member.relation,
-                    phone: member.phone,
-                    isActive: member.isActive,
-                  }}
-                />
+                {isAdmin ? (
+                  <MemberMenu
+                    member={{
+                      id: member.id,
+                      name: member.name,
+                      isActive: member.isActive,
+                      loginEmail: logins.get(member.id)?.email ?? null,
+                    }}
+                  />
+                ) : null}
               </CardHeader>
 
               <CardContent className="flex flex-col gap-3">
@@ -94,19 +104,24 @@ export default async function MembersPage() {
                     </dd>
                   </div>
                   <div className="rounded-lg bg-muted/60 px-3 py-2.5">
+                    <dt className="text-xs text-muted-foreground">{t('netBalance')}</dt>
+                    <dd className="mt-1 font-mono text-sm font-medium tabular-nums">
+                      {formatDZD(member.balance)}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg bg-muted/60 px-3 py-2.5">
                     <dt className="text-xs text-muted-foreground">{t('totalContributions')}</dt>
                     <dd className="mt-1 font-mono text-sm font-medium tabular-nums">
                       {formatDZD(member.total)}
                     </dd>
                   </div>
+                  <div className="rounded-lg bg-muted/60 px-3 py-2.5">
+                    <dt className="text-xs text-muted-foreground">{t('totalWithdrawn')}</dt>
+                    <dd className="mt-1 font-mono text-sm font-medium tabular-nums">
+                      {formatDZD(member.withdrawn)}
+                    </dd>
+                  </div>
                 </dl>
-
-                {member.phone ? (
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <PhoneIcon className="size-3.5" aria-hidden />
-                    <span dir="ltr" className="font-mono">{member.phone}</span>
-                  </p>
-                ) : null}
               </CardContent>
             </Card>
           ))}

@@ -53,7 +53,12 @@ export async function RecentContributionsCard({ rows }: { rows: ContributionRow[
               <Fragment key={row.id}>
                 {index > 0 ? <Separator className="my-3.5" /> : null}
                 <div className="flex items-center gap-3">
-                  <MemberAvatar name={row.memberName} seed={row.memberId} size="sm" />
+                  <MemberAvatar
+                    name={row.memberName}
+                    avatarUrl={row.avatarUrl}
+                    seed={row.memberId}
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{row.memberName}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">

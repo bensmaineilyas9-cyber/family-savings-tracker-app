@@ -8,6 +8,34 @@
       "when": 1798588704678,
       "tag": "0000_clear_zzzax",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798608700070,
+      "tag": "0001_regular_miek",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798610544319,
+      "tag": "0002_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798701177488,
+      "tag": "0003_member_avatar",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798702209897,
+      "tag": "0004_simplify_contributions",
+      "breakpoints": true
     }
   ]
 }

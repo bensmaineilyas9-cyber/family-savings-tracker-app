@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import {
   ArrowUpLeft,
   ArrowUpRight,
@@ -26,10 +27,12 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { requireSession } from '@/lib/auth-session'
 import { currentMonth } from '@/lib/date'
 import { getI18n } from '@/lib/i18n/server'
 import {
   getActiveMembers,
+  getContributions,
   getMonthTotals,
   getPendingContributions,
   getRecentContributions,
@@ -42,12 +45,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContributionsPage() {
   const { t, dir, count, currency, formatNumber, monthLabel } = await getI18n()
+  const session = await requireSession()
+  const isAdmin = session.user.role === 'admin'
+  const ownMemberId = session.user.memberId
+
+  let memberScope: number | undefined
+  if (!isAdmin) {
+    if (ownMemberId == null) redirect('/login')
+    memberScope = ownMemberId
+  }
+
   const Arrow = dir === 'rtl' ? ArrowUpLeft : ArrowUpRight
   const month = currentMonth()
   const [pending, recent, monthTotals, activeMembers] = await Promise.all([
-    getPendingContributions(),
-    getRecentContributions(6),
-    getMonthTotals(month),
+    getPendingContributions(memberScope),
+    isAdmin
+      ? getRecentContributions(6)
+      : getContributions({ memberId: memberScope }, 6),
+    getMonthTotals(month, memberScope),
     getActiveMembers(),
   ])
 
@@ -57,12 +72,10 @@ export default async function ContributionsPage() {
     id: item.id,
     memberId: item.memberId,
     memberName: item.memberName,
-    relation: item.relation,
+    avatarUrl: item.avatarUrl,
     amount: item.amount,
     paidOn: item.paidOn,
     method: item.method,
-    recipient: item.recipient,
-    reference: item.reference,
     receiptFilename: item.receiptFilename,
   }))
 
@@ -71,10 +84,23 @@ export default async function ContributionsPage() {
     name: member.name,
   }))
 
+  const lockedMember =
+    !isAdmin && memberScope != null
+      ? {
+          id: memberScope,
+          name:
+            activeMembers.find((member) => member.id === memberScope)?.name ??
+            session.user.name,
+        }
+      : undefined
+
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
-      <PageHeader title={t('navContributions')} description={t('contributionsDesc')}>
-        <RecordContributionButton members={memberOptions} />
+      <PageHeader
+        title={t('navContributions')}
+        description={isAdmin ? t('contributionsDesc') : t('contributionsDescMember')}
+      >
+        <RecordContributionButton members={memberOptions} lockedMember={lockedMember} />
       </PageHeader>
 
       <section aria-label={t('approvalOverviewAria')} className="grid gap-4 sm:grid-cols-3">
@@ -112,32 +138,36 @@ export default async function ContributionsPage() {
         />
       </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('awaitingApproval')}</CardTitle>
-          <CardDescription>{t('pendingReviewDesc')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {pendingItems.length === 0 ? (
-            <Empty className="border border-dashed border-border">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <CheckCheck aria-hidden />
-                </EmptyMedia>
-                <EmptyTitle>{t('nothingToReview')}</EmptyTitle>
-                <EmptyDescription>{t('nothingToReviewDesc')}</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <PendingReviewList items={pendingItems} />
-          )}
-        </CardContent>
-      </Card>
+      {isAdmin ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('awaitingApproval')}</CardTitle>
+            <CardDescription>{t('pendingReviewDesc')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {pendingItems.length === 0 ? (
+              <Empty className="border border-dashed border-border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <CheckCheck aria-hidden />
+                  </EmptyMedia>
+                  <EmptyTitle>{t('nothingToReview')}</EmptyTitle>
+                  <EmptyDescription>{t('nothingToReviewDesc')}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <PendingReviewList items={pendingItems} />
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>
           <CardTitle>{t('recentContributions')}</CardTitle>
-          <CardDescription>{t('recentSixDesc')}</CardDescription>
+          <CardDescription>
+            {isAdmin ? t('recentSixDesc') : t('recentMineDesc')}
+          </CardDescription>
           <CardAction>
             <Link
               href="/history"

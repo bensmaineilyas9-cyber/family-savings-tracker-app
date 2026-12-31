@@ -1,6 +1,13 @@
-import { and, asc, desc, eq, gte, lte, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNotNull, lte, sql, type SQL } from 'drizzle-orm'
 import { db } from './db'
-import { commitments, contributions, members, type Member } from './db/schema'
+import {
+  commitments,
+  contributions,
+  members,
+  user as authUsers,
+  withdrawals,
+  type Member,
+} from './db/schema'
 import { currentMonth, monthBounds } from './date'
 import { percentOf } from './format'
 
@@ -15,12 +22,10 @@ export type ContributionRow = {
   id: number
   memberId: number
   memberName: string
-  relation: string
+  avatarUrl: string | null
   amount: number
   paidOn: string
   method: string
-  recipient: string
-  reference: string | null
   receiptFilename: string | null
   note: string | null
   status: string
@@ -28,6 +33,21 @@ export type ContributionRow = {
   reviewedAt: Date | null
   createdAt: Date
 }
+
+export type WithdrawalRow = {
+  id: number
+  memberId: number
+  memberName: string
+  avatarUrl: string | null
+  amount: number
+  withdrawnOn: string
+  note: string | null
+  createdAt: Date
+}
+
+export type HistoryEntry =
+  | ({ kind: 'contribution' } & ContributionRow)
+  | ({ kind: 'withdrawal' } & WithdrawalRow)
 
 export type MonthTotals = {
   approved: number
@@ -40,15 +60,18 @@ export type MonthTotals = {
 export type FundTotals = {
   approved: number
   pending: number
+  withdrawn: number
+  balance: number
   approvedCount: number
   pendingCount: number
+  withdrawnCount: number
   firstMonth: string | null
 }
 
 export type CommitmentProgress = {
   memberId: number
   name: string
-  relation: string
+  avatarUrl: string | null
   expected: number
   declared: boolean
   sourceMonth: string | null
@@ -64,24 +87,36 @@ export type MemberWithStats = Member & {
   declared: boolean
   total: number
   totalCount: number
+  withdrawn: number
+  withdrawalCount: number
+  balance: number
 }
 
 const contributionSelection = {
   id: contributions.id,
   memberId: contributions.memberId,
   memberName: members.name,
-  relation: members.relation,
+  avatarUrl: members.avatarUrl,
   amount: contributions.amount,
   paidOn: contributions.paidOn,
   method: contributions.method,
-  recipient: contributions.recipient,
-  reference: contributions.reference,
   receiptFilename: contributions.receiptFilename,
   note: contributions.note,
   status: contributions.status,
   reviewNote: contributions.reviewNote,
   reviewedAt: contributions.reviewedAt,
   createdAt: contributions.createdAt,
+}
+
+const withdrawalSelection = {
+  id: withdrawals.id,
+  memberId: withdrawals.memberId,
+  memberName: members.name,
+  avatarUrl: members.avatarUrl,
+  amount: withdrawals.amount,
+  withdrawnOn: withdrawals.withdrawnOn,
+  note: withdrawals.note,
+  createdAt: withdrawals.createdAt,
 }
 
 export async function getMembers(): Promise<Member[]> {
@@ -97,6 +132,38 @@ export async function getActiveMembers(): Promise<Member[]> {
     .from(members)
     .where(eq(members.isActive, true))
     .orderBy(asc(members.id))
+}
+
+export async function getMemberProfile(id: number) {
+  const [member] = await db
+    .select({
+      id: members.id,
+      joinedOn: members.joinedOn,
+    })
+    .from(members)
+    .where(eq(members.id, id))
+    .limit(1)
+
+  return member ?? null
+}
+
+export async function getMemberLogins(): Promise<
+  Map<number, { userId: string; email: string }>
+> {
+  const rows = await db
+    .select({
+      memberId: authUsers.memberId,
+      userId: authUsers.id,
+      email: authUsers.email,
+    })
+    .from(authUsers)
+    .where(isNotNull(authUsers.memberId))
+
+  return new Map(
+    rows
+      .filter((row): row is typeof row & { memberId: number } => row.memberId !== null)
+      .map((row) => [row.memberId, { userId: row.userId, email: row.email }]),
+  )
 }
 
 /**
@@ -147,8 +214,14 @@ async function getMemberMonthSums(month: string) {
   return new Map(rows.map((row) => [row.memberId, row]))
 }
 
-export async function getMonthTotals(month: string): Promise<MonthTotals> {
+export async function getMonthTotals(
+  month: string,
+  memberId?: number,
+): Promise<MonthTotals> {
   const { start, end } = monthBounds(month)
+  const conditions = [gte(contributions.paidOn, start), lte(contributions.paidOn, end)]
+  if (memberId) conditions.push(eq(contributions.memberId, memberId))
+
   const [row] = await db
     .select({
       approved: sql<number>`coalesce(sum(${contributions.amount}) filter (where ${contributions.status} = 'approved'), 0)::int`,
@@ -158,27 +231,41 @@ export async function getMonthTotals(month: string): Promise<MonthTotals> {
       pendingCount: sql<number>`(count(*) filter (where ${contributions.status} = 'pending'))::int`,
     })
     .from(contributions)
-    .where(and(gte(contributions.paidOn, start), lte(contributions.paidOn, end)))
+    .where(and(...conditions))
 
   return row ?? { approved: 0, pending: 0, rejected: 0, approvedCount: 0, pendingCount: 0 }
 }
 
 export async function getFundTotals(): Promise<FundTotals> {
-  const [row] = await db
-    .select({
-      approved: sql<number>`coalesce(sum(${contributions.amount}) filter (where ${contributions.status} = 'approved'), 0)::int`,
-      pending: sql<number>`coalesce(sum(${contributions.amount}) filter (where ${contributions.status} = 'pending'), 0)::int`,
-      approvedCount: sql<number>`(count(*) filter (where ${contributions.status} = 'approved'))::int`,
-      pendingCount: sql<number>`(count(*) filter (where ${contributions.status} = 'pending'))::int`,
-      firstApproved: sql<string | null>`min(${contributions.paidOn}) filter (where ${contributions.status} = 'approved')`,
-    })
-    .from(contributions)
+  const [[row], [withdrawalRow]] = await Promise.all([
+    db
+      .select({
+        approved: sql<number>`coalesce(sum(${contributions.amount}) filter (where ${contributions.status} = 'approved'), 0)::int`,
+        pending: sql<number>`coalesce(sum(${contributions.amount}) filter (where ${contributions.status} = 'pending'), 0)::int`,
+        approvedCount: sql<number>`(count(*) filter (where ${contributions.status} = 'approved'))::int`,
+        pendingCount: sql<number>`(count(*) filter (where ${contributions.status} = 'pending'))::int`,
+        firstApproved: sql<string | null>`min(${contributions.paidOn}) filter (where ${contributions.status} = 'approved')`,
+      })
+      .from(contributions),
+    db
+      .select({
+        withdrawn: sql<number>`coalesce(sum(${withdrawals.amount}), 0)::int`,
+        withdrawnCount: sql<number>`count(*)::int`,
+      })
+      .from(withdrawals),
+  ])
+
+  const approved = row?.approved ?? 0
+  const withdrawn = withdrawalRow?.withdrawn ?? 0
 
   return {
-    approved: row?.approved ?? 0,
+    approved,
     pending: row?.pending ?? 0,
+    withdrawn,
+    balance: approved - withdrawn,
     approvedCount: row?.approvedCount ?? 0,
     pendingCount: row?.pendingCount ?? 0,
+    withdrawnCount: withdrawalRow?.withdrawnCount ?? 0,
     firstMonth: row?.firstApproved ? row.firstApproved.slice(0, 7) : null,
   }
 }
@@ -206,7 +293,7 @@ export async function getCommitmentProgress(month: string): Promise<CommitmentPr
     return {
       memberId: member.id,
       name: member.name,
-      relation: member.relation,
+      avatarUrl: member.avatarUrl,
       expected: expectedAmount,
       declared: expected?.declared ?? false,
       sourceMonth: expected?.sourceMonth ?? null,
@@ -250,21 +337,106 @@ export async function getContributions(
   return limit ? query.limit(limit) : query
 }
 
+export type WithdrawalFilters = {
+  memberId?: number
+  month?: string
+}
+
+export async function getWithdrawals(
+  filters: WithdrawalFilters = {},
+  limit?: number,
+): Promise<WithdrawalRow[]> {
+  const conditions: SQL[] = []
+
+  if (filters.memberId) conditions.push(eq(withdrawals.memberId, filters.memberId))
+  if (filters.month) {
+    const { start, end } = monthBounds(filters.month)
+    conditions.push(
+      gte(withdrawals.withdrawnOn, start),
+      lte(withdrawals.withdrawnOn, end),
+    )
+  }
+
+  const query = db
+    .select(withdrawalSelection)
+    .from(withdrawals)
+    .innerJoin(members, eq(withdrawals.memberId, members.id))
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(withdrawals.withdrawnOn), desc(withdrawals.id))
+
+  return limit ? query.limit(limit) : query
+}
+
+export type HistoryFilters = {
+  memberId?: number
+  month?: string
+  type?: 'contribution' | 'withdrawal'
+  method?: string
+  status?: string
+}
+
+export async function getHistoryEntries(
+  filters: HistoryFilters = {},
+): Promise<HistoryEntry[]> {
+  const includeContributions = filters.type !== 'withdrawal'
+  const includeWithdrawals =
+    filters.type === 'withdrawal' ||
+    (!filters.type && !filters.method && !filters.status)
+
+  const [contributionRows, withdrawalRows] = await Promise.all([
+    includeContributions
+      ? getContributions({
+          memberId: filters.memberId,
+          month: filters.month,
+          method: filters.method,
+          status: filters.status,
+        })
+      : Promise.resolve([]),
+    includeWithdrawals
+      ? getWithdrawals({
+          memberId: filters.memberId,
+          month: filters.month,
+        })
+      : Promise.resolve([]),
+  ])
+
+  const entries: HistoryEntry[] = [
+    ...contributionRows.map((row) => ({ kind: 'contribution' as const, ...row })),
+    ...withdrawalRows.map((row) => ({ kind: 'withdrawal' as const, ...row })),
+  ]
+
+  entries.sort((a, b) => {
+    const dateA = a.kind === 'contribution' ? a.paidOn : a.withdrawnOn
+    const dateB = b.kind === 'contribution' ? b.paidOn : b.withdrawnOn
+    if (dateA !== dateB) return dateB.localeCompare(dateA)
+    const createdDiff = b.createdAt.getTime() - a.createdAt.getTime()
+    if (createdDiff !== 0) return createdDiff
+    return b.id - a.id
+  })
+
+  return entries
+}
+
 export async function getRecentContributions(limit = 6): Promise<ContributionRow[]> {
   return getContributions({}, limit)
 }
 
-export async function getPendingContributions(): Promise<ContributionRow[]> {
+export async function getPendingContributions(
+  memberId?: number,
+): Promise<ContributionRow[]> {
+  const conditions = [eq(contributions.status, 'pending')]
+  if (memberId) conditions.push(eq(contributions.memberId, memberId))
+
   return db
     .select(contributionSelection)
     .from(contributions)
     .innerJoin(members, eq(contributions.memberId, members.id))
-    .where(eq(contributions.status, 'pending'))
+    .where(and(...conditions))
     .orderBy(asc(contributions.paidOn), asc(contributions.id))
 }
 
 export async function getMembersWithStats(month = currentMonth()): Promise<MemberWithStats[]> {
-  const [allMembers, expectedMap, totals] = await Promise.all([
+  const [allMembers, expectedMap, totals, withdrawalTotals] = await Promise.all([
     getMembers(),
     getExpectedCommitments(month),
     db
@@ -276,20 +448,36 @@ export async function getMembersWithStats(month = currentMonth()): Promise<Membe
       .from(contributions)
       .where(eq(contributions.status, 'approved'))
       .groupBy(contributions.memberId),
+    db
+      .select({
+        memberId: withdrawals.memberId,
+        total: sql<number>`coalesce(sum(${withdrawals.amount}), 0)::int`,
+        totalCount: sql<number>`count(*)::int`,
+      })
+      .from(withdrawals)
+      .groupBy(withdrawals.memberId),
   ])
 
   const totalsMap = new Map(totals.map((row) => [row.memberId, row]))
-  const memberTotals = totalsMap
+  const withdrawalTotalsMap = new Map(
+    withdrawalTotals.map((row) => [row.memberId, row]),
+  )
 
   return allMembers.map((member) => {
     const expected = member.isActive ? expectedMap.get(member.id) : undefined
-    const memberTotal = memberTotals.get(member.id)
+    const memberTotal = totalsMap.get(member.id)
+    const memberWithdrawals = withdrawalTotalsMap.get(member.id)
+    const total = memberTotal?.total ?? 0
+    const withdrawn = memberWithdrawals?.total ?? 0
     return {
       ...member,
       expected: expected?.amount ?? 0,
       declared: expected?.declared ?? false,
-      total: memberTotal?.total ?? 0,
+      total,
       totalCount: memberTotal?.totalCount ?? 0,
+      withdrawn,
+      withdrawalCount: memberWithdrawals?.totalCount ?? 0,
+      balance: total - withdrawn,
     }
   })
 }

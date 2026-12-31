@@ -26,9 +26,8 @@ import { createMember, updateMember } from '@/lib/actions'
 export type MemberFormValues = {
   id: number
   name: string
-  relation: string
-  phone: string | null
   isActive: boolean
+  loginEmail: string | null
 }
 
 export function MemberFormDialog({
@@ -45,24 +44,23 @@ export function MemberFormDialog({
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const editing = Boolean(member)
+  const hasExistingLogin = Boolean(member?.loginEmail)
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const name = String(form.get('name') ?? '')
-    const relation = String(form.get('relation') ?? '')
-    const phone = String(form.get('phone') ?? '')
+    const email = String(form.get('email') ?? '').trim()
     const monthly = String(form.get('monthly') ?? '')
 
     setError(null)
     startTransition(async () => {
       const result =
         editing && member
-          ? await updateMember({ id: member.id, name, relation, phone })
+          ? await updateMember({ id: member.id, name, email })
           : await createMember({
               name,
-              relation,
-              phone,
+              email,
               monthlyAmount: monthly === '' ? undefined : monthly,
             })
 
@@ -104,34 +102,48 @@ export function MemberFormDialog({
               />
             </Field>
 
-            <Field>
-              <FieldLabel htmlFor="member-relation">{t('relation')}</FieldLabel>
-              <Input
-                id="member-relation"
-                name="relation"
-                defaultValue={member?.relation ?? ''}
-                placeholder={t('relationPlaceholder')}
-                maxLength={40}
-                required
-                autoComplete="off"
-              />
-            </Field>
+            <div className="flex flex-col gap-4 border-t border-border pt-4">
+              <p className="text-sm font-medium">{t('loginCredentials')}</p>
 
-            <Field>
-              <FieldLabel htmlFor="member-phone">
-                {t('phone')}{' '}
-                <span className="font-normal text-muted-foreground">{t('optional')}</span>
-              </FieldLabel>
-              <Input
-                id="member-phone"
-                name="phone"
-                type="tel"
-                defaultValue={member?.phone ?? ''}
-                placeholder="0550 12 34 56"
-                maxLength={30}
-                autoComplete="off"
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="member-login-email">
+                  {t('loginEmail')}
+                  {!editing ? (
+                    <span className="font-normal text-muted-foreground">
+                      {t('required')}
+                    </span>
+                  ) : hasExistingLogin ? (
+                    <span className="font-normal text-muted-foreground">
+                      {t('required')}
+                    </span>
+                  ) : (
+                    <span className="font-normal text-muted-foreground">
+                      {t('optional')}
+                    </span>
+                  )}
+                </FieldLabel>
+                <Input
+                  id="member-login-email"
+                  name="email"
+                  type="email"
+                  defaultValue={member?.loginEmail ?? ''}
+                  placeholder="name@example.com"
+                  maxLength={254}
+                  autoComplete="off"
+                  dir="ltr"
+                  className="text-start"
+                  required={!editing || hasExistingLogin}
+                />
+                <FieldDescription>
+                  {editing && !hasExistingLogin
+                    ? t('loginEmailNoAccountHelp')
+                    : t('loginEmailHelp')}
+                </FieldDescription>
+                {!editing || !hasExistingLogin ? (
+                  <FieldDescription>{t('defaultPasswordHelp')}</FieldDescription>
+                ) : null}
+              </Field>
+            </div>
 
             {!editing ? (
               <Field>

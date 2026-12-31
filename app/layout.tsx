@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import './globals.css'
-import { AppShell } from '@/components/app-shell'
 import { I18nProvider } from '@/components/i18n-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { getI18n } from '@/lib/i18n/server'
@@ -68,7 +67,7 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased">
         <I18nProvider locale={locale}>
-          <AppShell>{children}</AppShell>
+          {children}
           <Toaster theme="light" position="top-center" dir={dir} />
         </I18nProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}

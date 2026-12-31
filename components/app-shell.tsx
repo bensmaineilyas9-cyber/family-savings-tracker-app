@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
+  ArrowDownToLine,
   HandCoins,
   History,
   LayoutDashboard,
@@ -10,8 +11,10 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { UserMenu } from '@/components/auth/user-menu'
 import { LanguageSwitch } from '@/components/language-switch'
 import { useI18n } from '@/components/i18n-provider'
+import type { AppSessionUser } from '@/lib/auth-session'
 import type { TranslationKey } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils'
 
@@ -27,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/members', labelKey: 'navMembers', shortLabelKey: 'navMembers', icon: Users },
   { href: '/commitments', labelKey: 'navCommitments', shortLabelKey: 'navCommitments', icon: Target },
   { href: '/contributions', labelKey: 'navContributions', shortLabelKey: 'navContributions', icon: HandCoins },
+  { href: '/withdrawals', labelKey: 'navWithdrawals', shortLabelKey: 'navWithdrawalsShort', icon: ArrowDownToLine },
   { href: '/history', labelKey: 'navHistory', shortLabelKey: 'navHistory', icon: History },
 ]
 
@@ -42,7 +46,13 @@ function BrandMark() {
   )
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  user,
+}: {
+  children: React.ReactNode
+  user: AppSessionUser
+}) {
   const pathname = usePathname()
   const { t } = useI18n()
 
@@ -83,6 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="m-3 flex flex-col gap-3">
           <LanguageSwitch className="self-start" />
+          <UserMenu user={user} variant="sidebar" />
           <p className="rounded-lg border border-sidebar-border bg-background/60 p-3 text-xs leading-relaxed text-muted-foreground">
             {t('sidebarNote')}
           </p>
@@ -97,7 +108,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="mt-1 truncate text-[11px] text-muted-foreground">{t('appTagline')}</span>
           </span>
         </Link>
-        <LanguageSwitch className="shrink-0" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageSwitch />
+          <UserMenu user={user} variant="compact" />
+        </div>
       </header>
 
       <div className="lg:ps-64">
@@ -108,7 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label={t('mainNavAria')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href)

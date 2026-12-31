@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { initials } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -12,10 +12,12 @@ const TINTS = [
 
 export function MemberAvatar({
   name,
+  avatarUrl,
   seed = 0,
   size = 'md',
 }: {
   name: string
+  avatarUrl?: string | null
   seed?: number
   size?: 'sm' | 'md' | 'lg'
 }) {
@@ -27,6 +29,7 @@ export function MemberAvatar({
         size === 'lg' && 'size-12',
       )}
     >
+      {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
       <AvatarFallback
         className={cn(
           'text-xs font-medium',

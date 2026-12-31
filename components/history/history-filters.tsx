@@ -33,41 +33,64 @@ export function HistoryFilters({
 
   const member = searchParams.get('member') ?? 'all'
   const month = searchParams.get('month') ?? 'all'
+  const type = searchParams.get('type') ?? 'all'
   const method = searchParams.get('method') ?? 'all'
   const status = searchParams.get('status') ?? 'all'
+  const isWithdrawal = type === 'withdrawal'
 
   const filters = [
     { key: 'member', label: t('filterMember'), value: member, options: members },
     { key: 'month', label: t('filterMonth'), value: month, options: months },
     {
-      key: 'method',
-      label: t('filterMethod'),
-      value: method,
+      key: 'type',
+      label: t('filterType'),
+      value: type,
       options: [
-        { value: 'all', label: t('allMethods') },
-        { value: 'cash', label: t('methodCash') },
-        { value: 'transfer', label: t('methodTransfer') },
+        { value: 'all', label: t('allTypes') },
+        { value: 'contribution', label: t('typeContribution') },
+        { value: 'withdrawal', label: t('typeWithdrawal') },
       ],
     },
-    {
-      key: 'status',
-      label: t('filterStatus'),
-      value: status,
-      options: [
-        { value: 'all', label: t('allStatuses') },
-        { value: 'approved', label: t('statusApproved') },
-        { value: 'pending', label: t('statusPending') },
-        { value: 'rejected', label: t('statusRejected') },
-      ],
-    },
+    ...(isWithdrawal
+      ? []
+      : [
+          {
+            key: 'method',
+            label: t('filterMethod'),
+            value: method,
+            options: [
+              { value: 'all', label: t('allMethods') },
+              { value: 'cash', label: t('methodCash') },
+              { value: 'transfer', label: t('methodTransfer') },
+            ],
+          },
+          {
+            key: 'status',
+            label: t('filterStatus'),
+            value: status,
+            options: [
+              { value: 'all', label: t('allStatuses') },
+              { value: 'approved', label: t('statusApproved') },
+              { value: 'pending', label: t('statusPending') },
+              { value: 'rejected', label: t('statusRejected') },
+            ],
+          },
+        ]),
   ]
 
-  const hasFilters = [member, month, method, status].some((value) => value !== 'all')
+  const hasFilters = [member, month, type, ...(isWithdrawal ? [] : [method, status])].some(
+    (value) => value !== 'all',
+  )
 
   function updateFilter(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString())
     if (value === 'all') params.delete(key)
     else params.set(key, value)
+
+    if (key === 'type' && value === 'withdrawal') {
+      params.delete('method')
+      params.delete('status')
+    }
 
     const query = params.toString()
     startTransition(() => {
@@ -86,7 +109,8 @@ export function HistoryFilters({
       <CardContent className="flex flex-col gap-3">
         <div
           className={cn(
-            'grid gap-3 sm:grid-cols-2 lg:grid-cols-4',
+            'grid gap-3 sm:grid-cols-2',
+            isWithdrawal ? 'lg:grid-cols-3' : 'lg:grid-cols-5',
             pending && 'opacity-60 transition-opacity',
           )}
         >
